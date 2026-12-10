@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#111a2e">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Chiến thuật">
+<meta name="description" content="Bảng chiến thuật bóng đá sân 5 (futsal) – kéo thả cầu thủ, vẽ mũi tên, tạo các bước và phát lại.">
+<title>Bảng chiến thuật sân 5</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app">
+  <header class="bar" id="tools">
+    <button class="tool on" data-tool="move" title="Di chuyển cầu thủ">
+      <svg viewBox="0 0 24 24"><path d="M12 3v18M3 12h18M9 6l3-3 3 3M9 18l3 3 3-3M6 9l-3 3 3 3M18 9l3 3-3 3"/></svg><span>Di chuyển</span>
+    </button>
+    <button class="tool" data-tool="run" title="Chạy không bóng">
+      <svg viewBox="0 0 24 24"><path d="M4 20L18 6"/><path d="M10 5h9v9"/></svg><span>Chạy</span>
+    </button>
+    <button class="tool" data-tool="pass" title="Chuyền bóng">
+      <svg viewBox="0 0 24 24"><path d="M4 20L17 7" stroke-dasharray="3 3"/><path d="M10 5h9v9"/></svg><span>Chuyền</span>
+    </button>
+    <button class="tool" data-tool="drib" title="Rê bóng">
+      <svg viewBox="0 0 24 24"><path d="M2 12c1.5-4 3 4 4.5 0s3 4 4.5 0 3 4 4.5 0"/><path d="M15 12h6M18 8.5l3.5 3.5-3.5 3.5"/></svg><span>Rê bóng</span>
+    </button>
+    <button class="tool" data-tool="curve" title="Đường cong tự do">
+      <svg viewBox="0 0 24 24"><path d="M4 20C4 11 9 6 18 6"/><path d="M14 2.5l4.5 3.5-3.5 4.5"/></svg><span>Cong</span>
+    </button>
+    <button class="tool" data-tool="zone" title="Khoanh vùng">
+      <svg viewBox="0 0 24 24"><ellipse cx="12" cy="12" rx="9.5" ry="6.5" stroke-dasharray="3 2.5"/></svg><span>Vùng</span>
+    </button>
+    <button class="tool" data-tool="erase" title="Tẩy nét vẽ">
+      <svg viewBox="0 0 24 24"><path d="M20 20H8.5L3.5 15l10-10 7 7-8 8"/><path d="M8 10.5l6.5 6.5"/></svg><span>Tẩy</span>
+    </button>
+    <button class="tool" id="colorBtn" title="Màu nét vẽ">
+      <span class="dot" id="colorDot"></span><span>Màu</span>
+    </button>
+  </header>
+
+  <main id="stage">
+    <svg id="board" xmlns="http://www.w3.org/2000/svg">
+      <g id="world">
+        <g id="lPitch"></g>
+        <g id="lDraw"></g>
+        <g id="lPrev" pointer-events="none"></g>
+        <g id="lPieces"></g>
+      </g>
+    </svg>
+    <div id="colors"></div>
+  </main>
+
+  <footer class="bar">
+    <div class="grp">
+      <button class="ibtn" id="undoBtn" title="Hoàn tác"><svg viewBox="0 0 24 24"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 010 12h-3"/></svg></button>
+      <button class="ibtn" id="redoBtn" title="Làm lại"><svg viewBox="0 0 24 24"><path d="M15 14l5-5-5-5"/><path d="M20 9H10a6 6 0 000 12h3"/></svg></button>
+    </div>
+    <div class="grp">
+      <button class="ibtn" id="prevBtn" title="Bước trước"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+      <span id="stepLabel">Bước 1/1</span>
+      <button class="ibtn" id="nextBtn" title="Bước sau"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
+      <button class="ibtn accent" id="addBtn" title="Thêm bước (cầu thủ chạy theo mũi tên)"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
+    </div>
+    <div class="grp">
+      <button class="ibtn" id="playBtn" title="Phát các bước"><svg viewBox="0 0 24 24" id="playIcon"><path d="M7 4.5l12 7.5-12 7.5z" fill="currentColor"/></svg></button>
+      <button class="ibtn" id="menuBtn" title="Menu"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
+    </div>
+  </footer>
+</div>
+
+<div id="sheet">
+  <div class="backdrop" data-action="close"></div>
+  <div class="panel">
+    <div class="grab"></div>
+
+    <h3>Đội hình đội nhà <span class="tag home">xanh</span></h3>
+    <div class="chips" id="fHome"></div>
+
+    <h3>Đội hình đội khách <span class="tag away">đỏ</span></h3>
+    <div class="chips" id="fAway"></div>
+
+    <h3>Hiển thị</h3>
+    <button class="row-btn" data-action="toggleAway" id="awayBtn">Ẩn đội khách</button>
+    <button class="row-btn" data-action="toggleBall" id="ballBtn">Ẩn bóng</button>
+
+    <h3>Bước hiện tại</h3>
+    <button class="row-btn" data-action="clearDraw">Xoá nét vẽ của bước này</button>
+    <button class="row-btn danger" data-action="delStep">Xoá bước này</button>
+
+    <h3>Lưu &amp; chia sẻ</h3>
+    <button class="row-btn" data-action="save">💾 Lưu chiến thuật…</button>
+    <button class="row-btn" data-action="shareLink">🔗 Chia sẻ link chiến thuật</button>
+    <button class="row-btn" data-action="exportPng">🖼️ Xuất ảnh PNG</button>
+    <div id="lib"></div>
+
+    <h3>Khác</h3>
+    <button class="row-btn danger" data-action="reset">Đặt lại toàn bộ bảng</button>
+
+    <div class="help">
+      <b>Mẹo:</b><br>
+      • <b>Di chuyển</b>: kéo cầu thủ/bóng (dùng 2 ngón kéo 2 người cùng lúc).<br>
+      • <b>Chạm đúp</b> vào cầu thủ để đổi số hoặc tên.<br>
+      • Vẽ mũi tên bắt đầu <b>từ cầu thủ</b>, rồi bấm <b>+</b>: bước mới tự đưa cầu thủ/bóng tới đầu mũi tên.<br>
+      • Bấm <b>▶</b> để phát lại toàn bộ các bước như video.<br>
+      • Xoay ngang điện thoại để xem sân nằm ngang.
+    </div>
+  </div>
+</div>
+
+<div id="toast"></div>
+<script src="app.js"></script>
+</body>
+</html>
